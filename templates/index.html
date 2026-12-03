@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>the.weather</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<main class="weather-app {{ background_class or 'clear-day' }}">
+
+	{% macro weather_icon(code) %}
+		{% if code == 0 %}
+			<!-- Clear sky -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<circle cx="24" cy="24" r="8"/>
+				<path d="M24 3v6 M24 39v6 M3 24h6 M39 24h6
+						M9.2 9.2l4.3 4.3 M34.5 34.5l4.3 4.3
+						M38.8 9.2l-4.3 4.3 M13.5 34.5l-4.3 4.3"/>
+			</svg>
+
+		{% elif code in [1, 2, 3] %}
+			<!-- Cloudy -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<path d="M12 34h23a8 8 0 0 0 0-16
+						12 12 0 0 0-23-2 9 9 0 0 0 0 18z"/>
+			</svg>
+
+		{% elif code in [45, 48] %}
+			<!-- Fog -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<path d="M12 23h23a7 7 0 0 0 0-14
+						10 10 0 0 0-19-1"/>
+				<path d="M5 30h38 M9 37h29 M15 44h18"/>
+			</svg>
+
+		{% elif code in [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82] %}
+			<!-- Rain -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<path d="M12 27h23a8 8 0 0 0 0-16
+						12 12 0 0 0-23-2 9 9 0 0 0 0 18z"/>
+				<path d="M17 33l-3 7 M26 33l-3 7 M35 33l-3 7"/>
+			</svg>
+
+		{% elif code in [71, 73, 75, 77, 85, 86] %}
+			<!-- Snow -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<path d="M12 25h23a8 8 0 0 0 0-16
+						12 12 0 0 0-23-2 9 9 0 0 0 0 18z"/>
+				<path d="M15 34v8 M11 36l8 4 M19 36l-8 4
+						M32 34v8 M28 36l8 4 M36 36l-8 4"/>
+			</svg>
+
+		{% elif code in [95, 96, 99] %}
+			<!-- Thunderstorm -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<path d="M12 25h23a8 8 0 0 0 0-16
+						12 12 0 0 0-23-2 9 9 0 0 0 0 18z"/>
+				<path d="M26 27l-9 12h8l-3 8 13-15h-9l3-5"/>
+			</svg>
+
+		{% else %}
+			<!-- Fallback cloud -->
+			<svg class="weather-icon" viewBox="0 0 48 48">
+				<path d="M12 34h23a8 8 0 0 0 0-16
+						12 12 0 0 0-23-2 9 9 0 0 0 0 18z"/>
+			</svg>
+		{% endif %}
+	{% endmacro %}
+
+    <div class="weather-glass">
+
+        <!-- LEFT COLUMN -->
+        <aside class="weather-details-panel">
+
+            <header class="brand">
+                <h2>the.weather</h2>
+                <p>Your weather, beautifully presented.</p>
+            </header>
+
+            <section class="search-weather">
+                <h3>Find a location</h3>
+
+                <form action="/weather" method="POST">
+                    <input
+                        type="text"
+                        name="location"
+                        placeholder="City, State, Country"
+                        value="{{ location or '' }}"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        name="state"
+                        placeholder="State or country"
+                        value="{{ state or '' }}"
+                    >
+
+                    <button type="submit">Search weather</button>
+                </form>
+
+                {% if error %}
+                    <p class="error-message">{{ error }}</p>
+                {% endif %}
+            </section>
+
+            <section class="details-section">
+                <h3>Weather details</h3>
+
+                {% if weather_current_data %}
+                    <div class="detail-row">
+                        <span>Wind</span>
+                        <strong>{{ weather_current_data["Wind Speed (mph)"] }} mph</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Wind direction</span>
+                        <strong>{{ weather_current_data["Wind Direction (°)"] }}°</strong>
+                    </div>
+
+                    {% if weather_cloud_cover_data %}
+                    <div class="detail-row">
+                        <span>Cloud cover</span>
+                        <strong>{{ weather_cloud_cover_data[0]["Cloud Cover (%)"] }}%</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if weather_precipitation_data %}
+                    <div class="detail-row">
+                        <span>Precipitation</span>
+                        <strong>{{ weather_precipitation_data[0]["Precipitation (mm)"] }} mm</strong>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <p class="muted">Weather details will appear here.</p>
+                {% endif %}
+            </section>
+
+            <section class="locations-section">
+                <h3>Current location</h3>
+                <p>{{ location|title if location else "Search for a city" }}</p>
+                {% if state %}
+                    <span>{{ state|title }}</span>
+                {% endif %}
+            </section>
+
+        </aside>
+
+        <!-- MAIN COLUMN -->
+        <section class="weather-main-panel">
+
+            <div class="main-topbar">
+                <span class="live-label">
+                    <span class="live-dot"></span>
+                    WEATHER NOW
+                </span>
+                <span class="temperature-unit"></span>
+            </div>
+
+            {% if weather_current_data %}
+
+                <section class="current-weather">
+
+					<div class="current-weather-display">
+						<div class="temperature">
+							{{ weather_current_data["Temperature (°F)"] | round | int }}°F
+						</div>
+
+						{{ weather_icon(weather_current_data["weather_code"]) }}
+					</div>
+
+					<div class="current-summary">
+						<h1>{{ location|title }}</h1>
+
+						{% if state %}
+							<p class="location-subtitle">{{ state|title }}</p>
+						{% endif %}
+
+						<p class="weather-description">
+							{{ weather_current_data["Weather Description"] }}
+						</p>
+
+						<p class="feels-like">
+							Feels like
+							{{ weather_current_data["Apparent Temperature (°F)"] | round | int }}°F
+						</p>
+					</div>
+
+				</section>
+
+            {% else %}
+
+                <section class="welcome-section">
+                    <h1>Discover your weather.</h1>
+                    <p>Search for a location to explore current conditions and forecasts.</p>
+                </section>
+
+            {% endif %}
+
+            <!-- HOURLY FORECAST -->
+            <section class="forecast-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">THE NEXT HOURS</span>
+                        <h2>Hourly forecast</h2>
+                    </div>
+                </div>
+
+                {% if weather_hourly_data %}
+                    <div class="hourly-forecast-container">
+                        {% for hour in weather_hourly_data %}
+                            <article class="hourly-forecast-card">
+                                <span class="forecast-time">
+                                    {{ hour["Timestamp"].strftime("%I %p") }}
+                                </span>
+									{{ weather_icon(hour["Weather Code"]) }}
+                                <span class="forecast-temperature">
+                                    {{ hour["Temperature (°F)"] }}°
+                                </span>
+
+                                <span class="forecast-description">
+                                    {{ hour["Weather Description"] }}
+                                </span>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="muted">Hourly forecast will appear here.</p>
+                {% endif %}
+            </section>
+
+            <!-- DAILY FORECAST -->
+            <section class="forecast-section daily-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">PLAN AHEAD</span>
+                        <h2>7-day forecast</h2>
+                    </div>
+                </div>
+
+                {% if weather_daily_data %}
+                    <div class="daily-forecast-container">
+                        {% for day in weather_daily_data %}
+                            <article class="daily-forecast-card">
+                                <span class="daily-date">
+                                    {{ day["date"].strftime("%a") }}
+                                </span>
+									{{ weather_icon(day["weather_code"]) }}
+                                <span class="daily-description">
+                                    {{ day["weather_description"] }}
+                                </span>
+
+                                <span class="daily-temperature">
+                                    {{ day["max_temperature"] }}°
+                                    <span>{{ day["min_temperature"] }}°</span>
+                                </span>
+
+                                <span class="daily-precipitation">
+                                    Rain {{ day["probability_of_precipitation"] }}%
+                                </span>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="muted">Daily forecast will appear here.</p>
+                {% endif %}
+            </section>
+
+        </section>
+    </div>
+</main>
+</body>
+</html>
