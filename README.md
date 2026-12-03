@@ -172,7 +172,7 @@ Through this project, I practiced:
 **David Taha**
 
 - GitHub: [David19-dev](https://github.com/David19-dev)
-- LinkedIn: [David Taha](https://www.linkedin.com/in/jeandavid-taha/)
+- LinkedIn: [Jean David Taha](https://www.linkedin.com/in/jeandavid-taha/)
 
 ## 🚀 Future Improvements
 
