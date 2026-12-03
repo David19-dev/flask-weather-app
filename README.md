@@ -155,6 +155,20 @@ This application uses [Open-Meteo](https://open-meteo.com/) for:
 - Geocoding: converting location searches into geographical coordinates.
 - Forecast: retrieving current, hourly, and daily weather information.
 
+## 🏛️ Application Architecture
+
+### 1. Flask Application — app.py
+![Flask Application](architectures/architecture.png)
+
+### 2. Geocoding Service — coordonnates_api.py
+![Geocoding Workflow](architectures/workflow1.png)
+
+### 3. Forecast Service — forecast_api.py
+![Forecast Workflow](architectures/workflow2.png)
+
+### 4. Overall
+![Summeraize Workflow](architectures/workflows.png)
+
 ## 📚 What I Learned
 
 Through this project, I practiced:
